@@ -1,5 +1,6 @@
 package com.example.hellocontroller.controller;
 
+import com.example.hellocontroller.model.Greeting;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -22,4 +23,8 @@ public class HelloController {
         return "Greetings, " + name + "!";
     }
 
+    @GetMapping("/api/greeting")
+    public Greeting getGreeting(){
+        return new Greeting("Hello from the API!", "SpringBoot", 2026);
+    }
 }
