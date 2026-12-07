@@ -20,31 +20,6 @@ public class StudentController {
         this.studentService = studentService;
     }
 
-    // GET /api/students - get all students
-//    @GetMapping
-//    public List<Student> getAllStudents(){
-//        return studentService.getAllStudents();
-//    }
-
-    // GET /api/students/{id} - get one student
-//    @GetMapping("/{id}")
-//    public Student getStudentById(@PathVariable Long id){
-//        return studentService.getStudentById(id);
-//    }
-
-    // POST /api/students - create student
-//    @PostMapping
-//    public ResponseEntity<Student> createStudent(@RequestBody Student student){
-//        Student created = studentService.createStudent(student);
-//        return ResponseEntity.status(HttpStatus.CREATED).body(created);
-//    }
-
-    // PUT /api/students/{id} - update student
-//    @PutMapping("/{id}")
-//    public Student updateStudent(@PathVariable Long id, @RequestBody Student student){
-//        return studentService.updateStudent(id, student);
-//    }
-
     // DELETE /api/students/{id} - delete a student
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id){
@@ -75,4 +50,33 @@ public class StudentController {
         return studentService.updateStudent(id, request);
     }
 
+    // GET /api/students/search/name/{name}
+    @GetMapping("search/name/{name}")
+    public List<StudentResponseDTO> getStudentByName(@PathVariable String name){
+        return studentService.getStudentByName(name);
+    }
+
+    // GET /api/students/search/course/{course}
+    @GetMapping("search/course/{course}")
+    public List<StudentResponseDTO> getStudentByCourse(@PathVariable String course){
+        return studentService.getStudentByCourse(course);
+    }
+
+    // GET /api/students/search/name-contains?keyword=Juan
+    @GetMapping("search/name-contains")
+    public List<StudentResponseDTO> getStudentByNameContaining(@RequestParam String keyword){
+        return studentService.getStudentByNameContaining(keyword);
+    }
+
+    // GET /api/students/search/grade-above?grade=2.0
+    @GetMapping("/search/grade-above")
+    public List<StudentResponseDTO> getStudentWithGradeAbove(@RequestParam Double grade){
+        return studentService.findStudentWithGradeGreaterThan(grade);
+    }
+
+    // GET /api/students/search/course-count?course=Computer Science
+    @GetMapping("/search/course-count")
+    public long countStudentByCourse(@RequestParam String course){
+        return studentService.countStudentByCourse(course);
+    }
 }
