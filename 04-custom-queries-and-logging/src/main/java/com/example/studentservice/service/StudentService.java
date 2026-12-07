@@ -4,51 +4,23 @@ import com.example.studentservice.dto.StudentRequestDTO;
 import com.example.studentservice.dto.StudentResponseDTO;
 import com.example.studentservice.model.Student;
 import com.example.studentservice.repository.StudentRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class StudentService {
+
+    private static final Logger logger = LoggerFactory.getLogger(StudentService.class);
+
     private final StudentRepository studentRepository;
 
     // Constructor Injection
     public StudentService (StudentRepository studentRepository){
         this.studentRepository = studentRepository;
     }
-
-    // GET all students
-//    public List<Student> getAllStudents(){
-//        return studentRepository.findAll();
-//    }
-
-    // GET one student by ID
-//    public Student getStudentById(Long id){
-//        return studentRepository.findById(id)
-//                .orElseThrow(()-> new RuntimeException("Student not found with id: " + id));
-//    }
-
-    // POST - create new student
-//    public Student createStudent(Student student){
-//        return studentRepository.save(student);
-//    }
-
-    // PUT - update existing student
-//    public Student updateStudent(Long id, Student updatedStudent){
-//        Student existing = getStudentById(id);
-//        existing.setName(updatedStudent.getName());
-//        existing.setCourse(updatedStudent.getCourse());
-//        existing.setGrade(updatedStudent.getGrade());
-//
-//        return studentRepository.save(existing);
-//    }
-
-    // DELETE
-//    public void deleteStudent(Long id){
-//        Student existing = getStudentById(id);
-//        studentRepository.deleteById(existing.getId());
-//    }
-
 
     //---->>> With DTO Layer
     // entity to dto conversion
@@ -61,20 +33,25 @@ public class StudentService {
         );
     }
 
-    // create student
-    public StudentResponseDTO createStudent (StudentRequestDTO dto){
-        Student student = new Student(
-                dto.getName(),
-                dto.getCourse(),
-                dto.getGrade()
-        );
-        return toDTO(studentRepository.save(student));
+    //GET all student
+    public List<StudentResponseDTO> getAllStudent(){
+        logger.info("Fetching all students");
+        List<StudentResponseDTO> students = studentRepository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .toList();
+        logger.info("Found {} students", students.size());
+        return students;
     }
 
-    // get student by id // used in controller
+    // GET one student by id // used in controller
     public StudentResponseDTO getStudentById (Long id){
+        logger.info("Fetching student with id: {}", id);
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Student not found with id " + id));
+                .orElseThrow(() -> {
+                    logger.warn("Student not found with id {}", id);
+                    return new RuntimeException("Student not found with id " + id);
+                });
         return toDTO(student);
     }
 
@@ -84,29 +61,43 @@ public class StudentService {
                 . orElseThrow(()-> new RuntimeException("Student not found with id: " + id));
     }
 
-    // update student by id
+    // POST - create new student
+    public StudentResponseDTO createStudent (StudentRequestDTO dto){
+        logger.info("Creating student: name={}, course={}, grade={}",
+                dto.getName(), dto.getCourse(), dto.getGrade()
+        );
+
+        Student student = new Student(
+                dto.getName(),
+                dto.getCourse(),
+                dto.getGrade()
+        );
+
+        Student saved = studentRepository.save(student);
+        logger.info("Student created with id: {}",  saved.getId());
+
+        return toDTO(saved);
+    }
+
+    // PUT - update existing student
     public StudentResponseDTO updateStudent (Long id, StudentRequestDTO updatedStudent){
+        logger.info("Updating student with id: {}", id);
         Student existing = findEntityById(id);
 
         existing.setName(updatedStudent.getName());
         existing.setCourse(updatedStudent.getCourse());
         existing.setGrade(updatedStudent.getGrade());
 
-        return toDTO(studentRepository.save(existing));
+        Student saved = studentRepository.save(existing);
+        logger.info("Student updated: id: {}", id);
+        return toDTO(saved);
     }
 
-    // delete student by id
+    // DELETE student by id
     public void deleteStudent(Long id){
+        logger.info("Deleting student with id: {}", id);
         Student existing = findEntityById(id);
         studentRepository.deleteById(existing.getId());
+        logger.info("Student deleted: id: {}", id);
     }
-
-    //get all student by id
-    public List<StudentResponseDTO> getAllStudent(){
-        return studentRepository.findAll()
-                .stream()
-                .map(this::toDTO)
-                .toList();
-    }
-
 }
