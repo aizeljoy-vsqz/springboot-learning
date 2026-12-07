@@ -100,4 +100,56 @@ public class StudentService {
         studentRepository.deleteById(existing.getId());
         logger.info("Student deleted: id: {}", id);
     }
+
+    // Find by name
+    public List<StudentResponseDTO> getStudentByName(String name){
+        logger.info("Searching students by name {}", name);
+        List<StudentResponseDTO> student = studentRepository.findByName(name)
+                .stream()
+                .map(this::toDTO)
+                .toList();
+        logger.info("Found student with name {}", name);
+        return student;
+    }
+
+    // Find by course
+    public List<StudentResponseDTO> getStudentByCourse(String course){
+        logger.info("Searching student by course {}", course);
+        List<StudentResponseDTO> student = studentRepository.findByCourse(course)
+                .stream()
+                .map(this::toDTO)
+                .toList();
+        logger.info("Found student with course {}", course);
+        return student;
+    }
+
+    // Find by name containing keyword
+    public List<StudentResponseDTO> getStudentByNameContaining(String keyword){
+        logger.info("Searching students with name containing: {}", keyword);
+        List<StudentResponseDTO> student = studentRepository.findByNameContaining(keyword)
+                .stream()
+                .map(this::toDTO)
+                .toList();
+        logger.info("Found students with name containing: {}", keyword);
+        return student;
+    }
+
+    // Find students with grade above a value
+    public List<StudentResponseDTO> findStudentWithGradeGreaterThan(Double grade){
+        logger.info("Searching students with grade greater than: {}", grade);
+        List<StudentResponseDTO> student = studentRepository.findByGradeGreaterThan(grade)
+                .stream()
+                .map(this::toDTO)
+                .toList();
+        logger.info("Found student with grade greater than: {}", grade);
+        return student;
+    }
+
+    // Count students in a course
+    public long countStudentByCourse(String course){
+        logger.info("Counting students in course: {}", course);
+        long count = studentRepository.countByCourse(course);
+        logger.info("Found {} student in course: {}", count, course);
+        return count;
+    }
 }
