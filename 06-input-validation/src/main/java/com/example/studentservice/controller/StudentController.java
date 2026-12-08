@@ -4,6 +4,7 @@ import com.example.studentservice.dto.StudentRequestDTO;
 import com.example.studentservice.dto.StudentResponseDTO;
 import com.example.studentservice.model.Student;
 import com.example.studentservice.service.StudentService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,24 +30,29 @@ public class StudentController {
     }
 
     //---->>> With DTO Layer
+
+    // POST
     @PostMapping
-    public ResponseEntity<StudentResponseDTO> createStudent(@RequestBody StudentRequestDTO request){
+    public ResponseEntity<StudentResponseDTO> createStudent(@Valid @RequestBody StudentRequestDTO request){
         StudentResponseDTO created = studentService.createStudent(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    // GET by id
     @GetMapping("/{id}")
     public StudentResponseDTO getStudentById(@PathVariable Long id){
         return studentService.getStudentById(id);
     }
 
+    // GET all student
     @GetMapping
     public List<StudentResponseDTO> getAllStudents(){
         return studentService.getAllStudent();
     }
 
+    // PUT
     @PutMapping("/{id}")
-    public StudentResponseDTO updateStudent(@PathVariable Long id, @RequestBody StudentRequestDTO request){
+    public StudentResponseDTO updateStudent(@PathVariable Long id, @Valid @RequestBody StudentRequestDTO request){
         return studentService.updateStudent(id, request);
     }
 
