@@ -19,6 +19,11 @@ public class StudentRequestDTO {
     private Double grade;
 
     public StudentRequestDTO() {}
+    public StudentRequestDTO(String name, String course, Double grade){
+        this.name = name;
+        this.course = course;
+        this.grade = grade;
+    }
 
     public String getName(){ return name; }
     public String getCourse() { return course; }
